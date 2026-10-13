@@ -1,0 +1,38 @@
+[
+  {
+    "id": "iroda_fokusz_v1",
+    "name": "Iroda – Fókusz",
+    "icon": "mdi:brain",
+    "entities": {
+      "light.hue_color_spot_1": {"state": "on", "brightness": 230, "color_mode": "color_temp", "color_temp_kelvin": 4500, "effect": "off"},
+      "light.hue_color_spot_2": {"state": "on", "brightness": 230, "color_mode": "color_temp", "color_temp_kelvin": 4500, "effect": "off"},
+      "light.hue_color_spot_3": {"state": "on", "brightness": 230, "color_mode": "color_temp", "color_temp_kelvin": 4500, "effect": "off"},
+      "light.tableled": {"state": "off"},
+      "light.shellyrgbwbedroom": {"state": "off"}
+    }
+  },
+  {
+    "id": "iroda_pihenofeny_v1",
+    "name": "Iroda – Pihenőfény",
+    "icon": "mdi:led-strip-variant",
+    "entities": {
+      "light.hue_color_spot_1": {"state": "off"},
+      "light.hue_color_spot_2": {"state": "off"},
+      "light.hue_color_spot_3": {"state": "off"},
+      "light.tableled": {"state": "on", "brightness": 64, "hs_color": [225, 100], "effect": "stop_effect"},
+      "light.shellyrgbwbedroom": {"state": "on", "brightness": 77, "color_mode": "hs", "hs_color": [310, 100], "effect": "Solid"}
+    }
+  },
+  {
+    "id": "iroda_esti_hangulat_v1",
+    "name": "Iroda – Esti hangulat",
+    "icon": "mdi:weather-night",
+    "entities": {
+      "light.hue_color_spot_1": {"state": "on", "brightness": 51, "hs_color": [225, 100], "effect": "off"},
+      "light.hue_color_spot_2": {"state": "on", "brightness": 51, "hs_color": [310, 100], "effect": "off"},
+      "light.hue_color_spot_3": {"state": "on", "brightness": 51, "hs_color": [270, 100], "effect": "off"},
+      "light.tableled": {"state": "on", "brightness": 64, "hs_color": [225, 100], "effect": "stop_effect"},
+      "light.shellyrgbwbedroom": {"state": "on", "brightness": 77, "color_mode": "hs", "hs_color": [310, 100], "effect": "Solid"}
+    }
+  }
+]

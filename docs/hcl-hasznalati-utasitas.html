@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="hu" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>HCL világítás – használati útmutató</title>
+  <style>
+    :root {
+      --bg: #f3f0e8;
+      --surface: #fffdf7;
+      --surface-2: #ebe7dc;
+      --ink: #202724;
+      --muted: #65706b;
+      --line: #d8d2c4;
+      --accent: #087e75;
+      --accent-soft: #d9efeb;
+      --warm: #d49324;
+      --warm-soft: #f8e8c6;
+      --danger: #9f3d32;
+      --danger-soft: #f7dfda;
+      --ok: #33725d;
+      --shadow: 0 12px 34px rgba(35, 43, 39, .08);
+      --radius: 14px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #161b19;
+      --surface: #202724;
+      --surface-2: #29312e;
+      --ink: #edf2ef;
+      --muted: #abb6b0;
+      --line: #3b4641;
+      --accent: #62c9bc;
+      --accent-soft: #173d38;
+      --warm: #f0bc5b;
+      --warm-soft: #49391d;
+      --danger: #ff9b8f;
+      --danger-soft: #492923;
+      --ok: #7bd0b0;
+      --shadow: 0 12px 34px rgba(0, 0, 0, .22);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "Segoe UI", Arial, sans-serif;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; }
+    button, input { font: inherit; }
+    code {
+      padding: .12em .38em;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 5px;
+      font-size: .88em;
+      overflow-wrap: anywhere;
+    }
+
+    .hero {
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .hero-inner {
+      width: min(1240px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 42px 0 34px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 { line-height: 1.15; }
+    h1 {
+      max-width: 830px;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.25rem, 6vw, 4.75rem);
+      font-weight: 500;
+      letter-spacing: -.04em;
+    }
+
+    .lede {
+      max-width: 780px;
+      margin: 17px 0 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    .hero-actions { display: flex; gap: 8px; }
+    .action {
+      min-width: 44px;
+      min-height: 42px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .action:hover { border-color: var(--accent); color: var(--accent); }
+
+    .layout {
+      width: min(1240px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 28px 0 70px;
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1fr);
+      gap: 34px;
+      align-items: start;
+    }
+
+    .side {
+      position: sticky;
+      top: 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+
+    .search-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    #search {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      border-radius: 8px;
+      outline: none;
+    }
+    #search:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    #search-status { min-height: 20px; margin: 5px 0 12px; color: var(--muted); font-size: .75rem; }
+
+    nav a {
+      display: block;
+      padding: 7px 8px;
+      color: var(--muted);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+      font-size: .9rem;
+    }
+    nav a:hover { color: var(--accent); border-left-color: var(--accent); }
+
+    main { min-width: 0; }
+    section { margin: 0 0 48px; scroll-margin-top: 22px; }
+    .section-kicker {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0 0 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 4vw, 2.55rem);
+      font-weight: 500;
+      letter-spacing: -.025em;
+    }
+    h3 { margin: 0 0 8px; font-size: 1rem; }
+    .section-intro { max-width: 790px; margin: -6px 0 22px; color: var(--muted); }
+
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: var(--radius);
+    }
+    .card p { margin: 0; color: var(--muted); }
+    .card .num {
+      display: inline-grid;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 14px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .callout {
+      margin: 18px 0;
+      padding: 16px 18px;
+      border-left: 4px solid var(--warm);
+      background: var(--warm-soft);
+    }
+    .callout strong { display: block; margin-bottom: 4px; }
+    .callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+    .callout.ok { border-left-color: var(--ok); background: var(--accent-soft); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      counter-reset: phase;
+    }
+    .phase {
+      position: relative;
+      padding: 18px 14px 15px;
+      border-top: 4px solid var(--accent);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      counter-increment: phase;
+    }
+    .phase::before {
+      content: counter(phase);
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      color: var(--line);
+      font-size: 2rem;
+      font-weight: 900;
+    }
+    .phase p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+    .table-wrap {
+      margin: 14px 0;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: var(--radius);
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: .72rem;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+    .device { font-weight: 800; }
+    .key {
+      display: inline-block;
+      min-width: 28px;
+      padding: 2px 7px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 5px;
+      text-align: center;
+      font-size: .82rem;
+      font-weight: 800;
+    }
+    .muted { color: var(--muted); }
+    .good { color: var(--ok); font-weight: 800; }
+    .warn { color: var(--danger); font-weight: 800; }
+
+    details {
+      margin: 10px 0;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+    }
+    summary {
+      padding: 14px 16px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    details[open] summary { border-bottom: 1px solid var(--line); }
+    .detail-body { padding: 5px 16px 16px; }
+    .detail-body ul { margin: 12px 0 0; padding-left: 20px; }
+    .detail-body li { margin: 7px 0; }
+
+    .quick-ref {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 0;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .quick-ref dt, .quick-ref dd { margin: 0; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+    .quick-ref dt { background: var(--surface-2); font-weight: 800; }
+    .quick-ref dd { color: var(--muted); }
+    .quick-ref dt:last-of-type, .quick-ref dd:last-of-type { border-bottom: 0; }
+
+    .source-note {
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .83rem;
+    }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-actions { justify-self: start; }
+      .layout { grid-template-columns: 1fr; }
+      .side { position: static; }
+      nav { columns: 2; }
+      .grid-3, .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      .hero-inner, .layout { width: min(100% - 22px, 1240px); }
+      .hero-inner { padding-top: 28px; }
+      .grid-2, .grid-3, .flow { grid-template-columns: 1fr; }
+      nav { columns: 1; }
+      .quick-ref { grid-template-columns: 1fr; }
+      .quick-ref dt { border-bottom: 0; }
+      .quick-ref dd { padding-top: 0; }
+      h1 { font-size: 2.4rem; }
+    }
+
+    @media print {
+      :root { --bg: #fff; --surface: #fff; --surface-2: #f3f3f3; --ink: #111; --muted: #444; --line: #bbb; }
+      .hero-actions, .side { display: none !important; }
+      .layout { display: block; width: 100%; padding: 20px 0; }
+      .hero-inner { width: 100%; padding: 20px 0; }
+      body { padding: 0 18mm; font-size: 10pt; }
+      section { break-inside: avoid; margin-bottom: 25px; }
+      .card, details, .phase, .table-wrap { box-shadow: none; break-inside: avoid; }
+      details .detail-body { display: block !important; }
+      details { open: true; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <p class="eyebrow">Home Assistant · HCL Engine</p>
+        <h1>Világítási használati útmutató</h1>
+        <p class="lede">Mit csinálnak a kapcsolók, melyik lámpa hova tartozik, hogyan működik az automatikus fény és mire valók a HCL dashboard beállításai.</p>
+        <div class="meta">
+          <span class="badge">Motor: v1.1.4</span>
+          <span class="badge">Nyelv: magyar</span>
+          <span class="badge">Forrás: kód + HCL dashboard</span>
+          <span class="badge">Frissítve: 2026. augusztus 20.</span>
+        </div>
+      </div>
+      <div class="hero-actions" aria-label="Dokumentum műveletek">
+        <button class="action" id="theme-toggle" type="button" title="Világos/sötét mód">◐</button>
+        <button class="action" type="button" onclick="window.print()" title="Nyomtatás vagy mentés PDF-be">Nyomtatás</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="side">
+      <label class="search-label" for="search">Keresés a kézikönyvben</label>
+      <input id="search" type="search" placeholder="pl. folyosó, PIR, Night">
+      <div id="search-status" aria-live="polite"></div>
+      <nav aria-label="Tartalomjegyzék">
+        <a href="#gyors">Gyors használat</a>
+        <a href="#mukodes">Hogyan működik?</a>
+        <a href="#kapcsolok">Kapcsolók</a>
+        <a href="#lampak">Lámpák és szobák</a>
+        <a href="#profilok">Profilok</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#halado">Haladó beállítások</a>
+        <a href="#pir">PIR és automatikák</a>
+        <a href="#figyelmeztetesek">Fontos eltérések</a>
+        <a href="#hiba">Gyors hibakeresés</a>
+      </nav>
+    </aside>
+
+    <main>
+      <section id="gyors">
+        <p class="section-kicker">01 · Napi használat</p>
+        <h2>Gyors használat</h2>
+        <div class="grid grid-2">
+          <article class="card search-item">
+            <span class="num">1</span>
+            <h3>Az automatika legyen bekapcsolva</h3>
+            <p>A dashboardon a <strong>HCL</strong> kapcsoló legyen aktív. Kikapcsolva a motor nem küld fényparancsot.</p>
+          </article>
+          <article class="card search-item">
+            <span class="num">2</span>
+            <h3>Mindennapokra: Auto profil</h3>
+            <p>Az <strong>Auto</strong> profil követi a napot, a kültéri fényt, az időjárást és az alvási időablakot.</p>
+          </article>
+          <article class="card search-item">
+            <span class="num">3</span>
+            <h3>A kapcsolóval nyugodtan állítható</h3>
+            <p>A be/ki gombok kapcsolnak. A fényerőgomb kézi módot indít, így az automatika egy ideig nem írja felül a beállítást.</p>
+          </article>
+          <article class="card search-item">
+            <span class="num">4</span>
+            <h3>Hangulathoz válassz profilt</h3>
+            <p><strong>Relax</strong> melegebb, <strong>Focus</strong> hidegebb és munkásabb, <strong>TV</strong> tompa-meleg, <strong>Night</strong> éjszakai, <strong>Cleaning</strong> erős fényt ad.</p>
+          </article>
+        </div>
+
+        <div class="callout danger search-item">
+          <strong>Ha a HCL főkapcsoló ki van kapcsolva</strong>
+          A motor már a kapcsolóesemények feldolgozása előtt leáll. Emiatt a HCL flow-ba kötött fizikai kapcsolók parancsai is hatástalanok lehetnek, nem csak az automatikus fényállítás.
+        </div>
+      </section>
+
+      <section id="mukodes">
+        <p class="section-kicker">02 · Alapelv</p>
+        <h2>Hogyan működik a HCL?</h2>
+        <p class="section-intro">A HCL a már bekapcsolt normál szobák fényerejét és színhőmérsékletét igazítja. Automatikusan felkapcsolni és lekapcsolni elsősorban a WC PIR-ága tud.</p>
+
+        <div class="flow">
+          <article class="phase search-item">
+            <h3>Night</h3>
+            <p>Elsőbbséget élvez. Aktív az alvás–ébredés időablakban vagy Night profilnál.</p>
+          </article>
+          <article class="phase search-item">
+            <h3>Morning</h3>
+            <p>Lágy reggeli felfutás a napkelte és/vagy egy beállított idő alapján.</p>
+          </article>
+          <article class="phase search-item">
+            <h3>Day</h3>
+            <p>Nappali célfény; a kültéri lux, napállás, ablakok és redőnyök befolyásolhatják.</p>
+          </article>
+          <article class="phase search-item">
+            <h3>Evening</h3>
+            <p>A napmagasság, a simított kültéri lux és opcionálisan az időjárás alapján aktiválódik.</p>
+          </article>
+        </div>
+
+        <div class="grid grid-3" style="margin-top:14px">
+          <article class="card search-item">
+            <h3>Fényerő</h3>
+            <p>A kívánt szobai lux és a becsült természetes fény hiányából számolódik, szobánkénti minimum és maximum között.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Színhőmérséklet</h3>
+            <p>Éjjel meleg, nappal hidegebb fény. A görbe nagyjából 2200–4800 K között mozog, a profil ezt módosíthatja.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Stabilitás</h3>
+            <p>Időzítés, változási küszöb és lépéskorlát akadályozza meg a túl gyakori vagy hirtelen fényváltozást.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="kapcsolok">
+        <p class="section-kicker">03 · Fizikai vezérlés</p>
+        <h2>Kapcsolók és gombnyomások</h2>
+
+        <h3>Folyosó – Philips Hue dimmer</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Gomb</th><th>Nyomás</th><th>Művelet</th><th>Kézi mód</th></tr></thead>
+            <tbody>
+              <tr class="search-item"><td class="device">Be</td><td>rövid</td><td>Bekapcsolja a CorridorC1 és CorridorC2 lámpát az aktuális HCL értékekkel.</td><td>Nem indítja</td></tr>
+              <tr class="search-item"><td class="device">Ki</td><td>rövid</td><td>Kikapcsolja mindkét folyosói lámpát.</td><td>Nem indítja</td></tr>
+              <tr class="search-item"><td class="device">Fényerő +</td><td>rövid</td><td>10 százalékponttal növeli a fényerőt.</td><td class="good">Elindítja</td></tr>
+              <tr class="search-item"><td class="device">Fényerő −</td><td>rövid</td><td>10 százalékponttal csökkenti a fényerőt.</td><td class="good">Elindítja</td></tr>
+              <tr class="search-item"><td class="device">Fényerő + / −</td><td>nyomva tartva</td><td>2 százalékpontos lépésekben, 0,2 másodpercenként folyamatosan állít; elengedéskor megáll. Biztonsági leállás: 60 mp.</td><td class="good">Elindítja</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:24px">Tasmota fali gombok</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kapcsoló</th><th>Gombnyomás</th><th>Művelet</th></tr></thead>
+            <tbody>
+              <tr class="search-item"><td class="device">Folyosó · Corridorsw</td><td>egyszeri</td><td>A folyosói két lámpa ki/be kapcsolása.</td></tr>
+              <tr class="search-item"><td class="device">Folyosó · Corridorsw</td><td>dupla</td><td>A folyosó kézi felülbírálását be- vagy kikapcsolja.</td></tr>
+              <tr class="search-item"><td class="device">Nappali · TesztSW</td><td>egyszeri</td><td>A nappali összes HCL-lámpáját ki/be kapcsolja.</td></tr>
+              <tr class="search-item"><td class="device">Nappali · TesztSW</td><td>dupla / tripla</td><td>Fényerő +10 / −10 százalékpont, kézi móddal.</td></tr>
+              <tr class="search-item"><td class="device">Nappali · TesztSW</td><td>HOLD / CLEAR</td><td>Folyamatos fényerő-növelés / a növelés leállítása.</td></tr>
+              <tr class="search-item"><td class="device">Hálószoba · SW_BadR</td><td>egyszeri</td><td>A hálószoba HCL-lámpáit ki/be kapcsolja.</td></tr>
+              <tr class="search-item"><td class="device">Hálószoba · SW_BadR</td><td>dupla / tripla</td><td>Fényerő +10 / −10 százalékpont, kézi móddal.</td></tr>
+              <tr class="search-item"><td class="device">Hálószoba · SW_BadR</td><td>HOLD / CLEAR</td><td>Folyamatos fényerő-növelés / a növelés leállítása.</td></tr>
+              <tr class="search-item"><td class="device">Tároló · Suffny</td><td>relé ON / OFF</td><td>A tároló világítását bekapcsolja / kikapcsolja.</td></tr>
+              <tr class="search-item"><td class="device">WC · ToiletSW</td><td>relé ON / OFF</td><td>A WC két HCL-lámpáját bekapcsolja / kikapcsolja.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top:24px">Iroda – 4 gombos Zigbee TS0044</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Gomb</th><th>Egyszeri nyomás</th><th>Dupla nyomás</th><th>Hosszan</th></tr></thead>
+            <tbody>
+              <tr class="search-item"><td><span class="key">1</span></td><td>Iroda ki/be</td><td>Relax jelenet: jelenet híján melegebb fény, a számolt cél 75%-án</td><td>Iroda kézi mód be/ki</td></tr>
+              <tr class="search-item"><td><span class="key">2</span></td><td>Auto profil</td><td>TV profil</td><td>Nincs kiosztva</td></tr>
+              <tr class="search-item"><td><span class="key">3</span></td><td>Relax profil</td><td>Focus profil</td><td>Nincs kiosztva</td></tr>
+              <tr class="search-item"><td><span class="key">4</span></td><td>Cleaning profil</td><td>Night profil</td><td>Nincs kiosztva</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout search-item">
+          <strong>Profilváltás hatóköre</strong>
+          A TS0044 2–4. gombjai nem csak az irodát állítják: globális HCL-profilt választanak. A bekapcsolt, nem kézi módban lévő HCL-szobák azonnal megkapják az új profilt.
+        </div>
+      </section>
+
+      <section id="lampak">
+        <p class="section-kicker">04 · Vezérelt világítás</p>
+        <h2>Lámpák és helyiségek</h2>
+        <p class="section-intro">A „cél lux” az algoritmus belső kívánt szobai megvilágítása. Nem azonos a lámpa százalékos fényerejével.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Helyiség</th><th>Vezérelt lámpák</th><th>Fényerőkorlát</th><th>Cél lux: nappal / este / éjjel</th><th>Automatikus bekapcsolás</th></tr></thead>
+            <tbody>
+              <tr class="search-item"><td class="device">Folyosó</td><td><code>CorridorC1</code>, <code>CorridorC2</code> MQTT-n</td><td>35–100%</td><td>320 / 180 / 15</td><td>Nem; a kapcsoló indítja</td></tr>
+              <tr class="search-item"><td class="device">Tároló</td><td><code>Storage</code> MQTT-n</td><td>5–100%</td><td>250 / 190 / 20</td><td>Nem; a relé indítja</td></tr>
+              <tr class="search-item"><td class="device">WC</td><td><code>light.toilet</code>, <code>light.extended_color_light_2_2</code></td><td>2–60%</td><td>250 / 190 / 20</td><td class="good">Igen, PIR-ről</td></tr>
+              <tr class="search-item"><td class="device">Iroda</td><td><code>light.hue_color_spot_1</code>, <code>..._2</code>, <code>..._3</code></td><td>10–100%</td><td>350 / 200 / 30</td><td>Nem; a kapcsoló indítja</td></tr>
+              <tr class="search-item"><td class="device">Hálószoba</td><td><code>light.office_self_5</code>, <code>light.bedroom_ambient1</code>, <code>...ambient2</code></td><td>3–80%</td><td>180 / 120 / 10</td><td>Nem; a kapcsoló indítja</td></tr>
+              <tr class="search-item"><td class="device">Nappali</td><td><code>light.living_ambient</code> + <code>LVcelling/cct</code> MQTT-n</td><td>5–90%</td><td>250 / 160 / 30</td><td>Nem; a kapcsoló indítja</td></tr>
+              <tr class="search-item"><td class="device">Konyha</td><td class="warn">Nincs lámpacél definiálva</td><td>5–100% elméleti</td><td>300 / 180 / 30</td><td>Nincs aktív HCL-ág</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout ok search-item">
+          <strong>Mit jelent a normál automatikus követés?</strong>
+          Ha egy lámpacsoport már be van kapcsolva és nincs kézi módban, a HCL időszakosan korrigálja a fényerejét és a színhőmérsékletét. A rendszer nem kapcsolja fel önkényesen a nappalit, hálót, irodát, folyosót vagy tárolót.
+        </div>
+      </section>
+
+      <section id="profilok">
+        <p class="section-kicker">05 · Hangulat és feladat</p>
+        <h2>HCL-profilok</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Profil</th><th>Színhőmérséklet</th><th>Célfény</th><th>Alap profil-szorzó*</th><th>Mikor használd?</th></tr></thead>
+            <tbody>
+              <tr class="search-item"><td class="device">Auto</td><td>Napgörbe szerint</td><td>Normál</td><td>1,00×</td><td>Mindennapi automatikus működés</td></tr>
+              <tr class="search-item"><td class="device">Relax</td><td>300 K-nel melegebb</td><td>0,80× cél lux</td><td>0,85×</td><td>Pihenéshez, esti hangulathoz</td></tr>
+              <tr class="search-item"><td class="device">Focus</td><td>500 K-nel hidegebb</td><td>1,20× cél lux</td><td>1,10×</td><td>Munkához, koncentrációhoz</td></tr>
+              <tr class="search-item"><td class="device">Cleaning</td><td>Fix 4000 K</td><td>1,35× cél lux</td><td>1,25×</td><td>Takarításhoz, erős áttekintő fényhez</td></tr>
+              <tr class="search-item"><td class="device">TV</td><td>Fix 2400 K</td><td>0,80× cél lux</td><td>0,75×</td><td>TV-nézéshez</td></tr>
+              <tr class="search-item"><td class="device">Night</td><td>Fix 2200 K</td><td>Éjszakai cél lux</td><td>0,60×</td><td>Éjszakai közlekedéshez; a night fázist is kényszeríti</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">* A külön fényerőszorzó csak akkor aktív, ha a dashboardon a „Profil szorzók engedélyezése” be van kapcsolva. A dashboard értékei felülírhatják a táblázatban látható kódalapértékeket.</p>
+      </section>
+
+      <section id="dashboard">
+        <p class="section-kicker">06 · Kezelőfelület</p>
+        <h2>Dashboard – mit érdemes használni?</h2>
+
+        <div class="callout ok search-item">
+          <strong>A fejléc négy gyors állapotjelzője</strong>
+          A Sections dashboard tetején a HCL főkapcsoló, az aktív profil, a kültéri lux és a WC jelenlétérzékelő állapota látható. Ezekből gyorsan ellenőrizhető, hogy fut-e a motor, milyen profilt használ, mennyire világos van kint és érzékel-e jelenlétet a WC-ben.
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card search-item">
+            <h3>HCL főkapcsoló</h3>
+            <p><code>input_boolean.hcl_enable</code><br>Az egész HCL motort engedélyezi. Normál használatkor legyen bekapcsolva.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Profil</h3>
+            <p><code>input_select.hcl_profile</code><br>Auto, Relax, Focus, Night, Cleaning vagy TV viselkedést választ az egész lakás HCL-lámpáihoz.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Alvás kezdete / ébredés</h3>
+            <p><code>hcl_sleep_start</code> és <code>hcl_wake_time</code><br>A két időpont közti szakasz automatikusan Night fázis.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Manuális override idő</h3>
+            <p><code>input_number.hcl_manual_override</code><br>Ennyi percig hagyja érintetlenül a kézzel beállított szobai fényt. A kód tartalékértéke 120 perc.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Vakáció</h3>
+            <p><code>input_boolean.vacation</code><br>A jelenlegi motorban 5%-kal csökkenti a számolt cél luxot, és módváltáskor újraszámol.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Vendégek / külön Takarítás kapcsoló</h3>
+            <p><code>input_boolean.guests</code>, <code>input_boolean.cleaning</code><br>A motor figyeli őket és újraszámol, de v1.1.4-ben nincs hozzájuk külön fényképlet. A valódi erős takarítási fényhez a <strong>Cleaning profilt</strong> válaszd.</p>
+          </article>
+        </div>
+
+        <div class="callout search-item">
+          <strong>Mikor indul kézi mód?</strong>
+          Fényerőlépés, folyamatos fényerőállítás és jelenet alkalmazása kézi módot indít. A sima be-, ki- és toggle parancs önmagában nem indít kézi felülbírálást.
+        </div>
+      </section>
+
+      <section id="halado">
+        <p class="section-kicker">07 · Finomhangolás</p>
+        <h2>Dashboard – haladó beállítások</h2>
+        <p class="section-intro">Ezeket ritkán kell módosítani. Egyenként állíts, majd figyeld meg legalább egy teljes napszakváltáson keresztül.</p>
+
+        <details class="search-item" open>
+          <summary>Morning – reggeli felfutás</summary>
+          <div class="detail-body">
+            <ul>
+              <li><strong>Morning fázis engedélyezése:</strong> be-/kikapcsolja a külön reggeli szakaszt.</li>
+              <li><strong>Start mód:</strong> <code>sunrise</code> = napkelte; <code>fixed</code> = fix idő; <code>earlier-of</code> = a kettő közül a korábbi; <code>later-of</code> = a későbbi.</li>
+              <li><strong>Morning fix start:</strong> a fix indulási időpont.</li>
+              <li><strong>Morning vége:</strong> a felfutás eddig tart, majd Day fázis következik.</li>
+              <li><strong>Ramp start faktor:</strong> a célfény mekkora részéről induljon a reggel; kisebb érték sötétebb kezdés.</li>
+              <li><strong>Ramp görbe:</strong> 1 fölött lágyabb, lassabb kezdés, majd gyorsuló fényesedés.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="search-item">
+          <summary>Day → Evening – sötétedés felismerése</summary>
+          <div class="detail-body">
+            <ul>
+              <li><strong>Sötétedés-detektor:</strong> ha kikapcsolod, a motor egyszerű időalapú nappal/este logikára vált.</li>
+              <li><strong>Időjárás használata:</strong> a borús, esős állapot növelheti a sötétség-pontszámot.</li>
+              <li><strong>Room daylight estimate:</strong> a nappali és háló ablak-/redőnyadatait is beleszámíthatja.</li>
+              <li><strong>Sun elevation ENTER:</strong> alacsonyabb érték későbbi esti belépést eredményezhet.</li>
+              <li><strong>Sun elevation EXIT:</strong> fölötte a világosodás támogatja az esti állapot elengedését.</li>
+              <li><strong>Outdoor lux EMA ENTER:</strong> alatta a sötétedés erősödik; az EMA kisimítja a gyors ingadozást.</li>
+              <li><strong>Outdoor lux EMA EXIT:</strong> fölötte a világosodás erősödik; legyen magasabb, mint az ENTER.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="search-item">
+          <summary>Evening stabilitás – megerősítés és tartás</summary>
+          <div class="detail-body">
+            <ul>
+              <li><strong>Confirm sec:</strong> ennyi ideig kell folyamatosan sötétnek lennie az esti belépéshez.</li>
+              <li><strong>Release confirm sec:</strong> ennyi ideig kell világosnak lennie a visszaváltáshoz.</li>
+              <li><strong>Minimum hold:</strong> esti belépés után legalább eddig nem vált vissza.</li>
+              <li><strong>Weather gloom boost:</strong> az időjárási borultság hatásának erőssége.</li>
+              <li><strong>Room daylight weight:</strong> a becsült szobai természetes fény súlya a döntésben.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="search-item">
+          <summary>Daylight modell – ablakok és redőnyök</summary>
+          <div class="detail-body">
+            <ul>
+              <li><strong>Daylight transmittance:</strong> az üvegezés és a tér becsült fényáteresztése. Kisebb érték több mesterséges fényt kér.</li>
+              <li><strong>Shade factor open:</strong> a nyitott árnyékoló fényáteresztési szorzója.</li>
+              <li><strong>Shade factor closed:</strong> a zárt árnyékoló fényáteresztési szorzója.</li>
+              <li>Ezek a jelenlegi kódban főleg a <strong>nappalira és a hálószobára</strong> hatnak, mert ezekhez van részletes ablak-/redőnyadat.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="search-item">
+          <summary>Engine – frissítési korlátok</summary>
+          <div class="detail-body">
+            <ul>
+              <li><strong>Update interval:</strong> minimum idő két normál automatikus parancs között; kódalapérték 120 mp.</li>
+              <li><strong>Brightness threshold:</strong> ennél kisebb fényerő-eltérés miatt nem küld új parancsot; alapérték 8 százalékpont.</li>
+              <li><strong>Rate limit:</strong> egy frissítés során legfeljebb ekkorát léphet a fényerő; alapérték 8 százalékpont.</li>
+              <li><strong>Kelvin threshold:</strong> ennél kisebb színhőmérséklet-eltérést figyelmen kívül hagy; alapérték 150 K.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="search-item">
+          <summary>Profil fényerőszorzók</summary>
+          <div class="detail-body">
+            <ul>
+              <li>A fő engedélyező nélkül a hat külön szorzó nem változtat a fényerőn.</li>
+              <li><code>1,00</code> = nincs módosítás; <code>0,80</code> = 20%-kal kisebb; <code>1,20</code> = 20%-kal nagyobb számolt fényerő.</li>
+              <li>A fényerő továbbra sem lépheti túl a szoba kódban rögzített minimumát és maximumát.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="search-item">
+          <summary>Állapot és diagnosztika</summary>
+          <div class="detail-body">
+            <ul>
+              <li><strong>Verbose debug:</strong> részletesebb fázis- és sötétségdöntési adatokat küld a Node-RED debug kimenetére. Napi használathoz nem szükséges.</li>
+              <li><strong>Időjárás:</strong> az OpenWeatherMap aktuális állapota; a motor a borús, ködös, esős és havas állapotokat a célfény és az evening döntés során is felhasználhatja.</li>
+              <li><strong>Kültéri lux:</strong> az erkély szenzorának értéke, amelyből a motor simított EMA értéket is számol.</li>
+              <li><strong>Nap állapota:</strong> a napmagasság, napkelte és napnyugta szolgáltatja a Kelvin-görbe és a nappal–este döntés egyik fő bemenetét.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <section id="pir">
+        <p class="section-kicker">08 · Mozgásérzékelés</p>
+        <h2>PIR és automatikus lekapcsolás</h2>
+        <div class="grid grid-2">
+          <article class="card search-item">
+            <h3>WC mozgásra</h3>
+            <p>A <code>binary_sensor.present_sensor_occupancy</code> vagy a régi <code>binary_sensor.toilet_pir</code> mozgásra azonnal felkapcsolja a WC-lámpákat, 1 másodperces átmenettel.</p>
+          </article>
+          <article class="card search-item">
+            <h3>WC automatikus lekapcsolás</h3>
+            <p>Ha megszűnik a mozgás, a <code>hcl_toilet_off_delay</code> idejének letelte után kapcsol le. Új mozgás újraindítja az időzítést.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Éjszakai WC-fény</h3>
+            <p>Kódalapérték: 10% fényerő, legfeljebb 15%, 2200 K. A dashboardon a Night érték és maximum külön állítható.</p>
+          </article>
+          <article class="card search-item">
+            <h3>Reggeli WC-fény</h3>
+            <p>Kódalapérték: 12% és 2700 K. A morning ramp legalább a fix reggeli érték felét megtartja.</p>
+          </article>
+        </div>
+        <div class="callout danger search-item">
+          <strong>Konyhai PIR-beállítások</strong>
+          A dashboard tartalmaz konyhai PIR-késleltetést és fényerőket, de a v1.1.4-es <code>ROOMS.kitchen</code> bejegyzésben nincs vezérelt lámpa, és külön konyhai PIR sincs bekötve. Ezek a vezérlők ebben a motorban jelenleg nem irányítanak tényleges konyhai fényt.
+        </div>
+      </section>
+
+      <section id="figyelmeztetesek">
+        <p class="section-kicker">09 · Amit jó tudni</p>
+        <h2>Fontos eltérések a dashboardon</h2>
+        <dl class="quick-ref">
+          <dt class="search-item">Jelenlétérzékelő</dt>
+          <dd class="search-item">Az új dashboard már helyesen <strong>WC automatika</strong> néven mutatja a <code>binary_sensor.present_sensor_occupancy</code> entitást. Ez az egy fizikai érzékelő vezérli a v1.1.4 PIR auto-on/off ágát.</dd>
+          <dt class="search-item">Konyhai helperek</dt>
+          <dd class="search-item">A dashboard szövege szerint PIR-forrás nélkül maradnak, de a motorban ezen felül a <code>ROOMS.kitchen</code> lámpalistája is üres. Emiatt a konyhai off-delay és fényerőértékek jelenleg egyetlen lámpára sem tudnak parancsot küldeni.</dd>
+          <dt class="search-item">Takarítás chip</dt>
+          <dd class="search-item">Az <code>input_boolean.cleaning</code> nem azonos a <strong>Cleaning profillal</strong>. A kódban a chip állapota nem változtat külön fényképletet.</dd>
+          <dt class="search-item">Vendégek chip</dt>
+          <dd class="search-item">Az <code>input_boolean.guests</code> állapotát a motor beolvassa, de v1.1.4-ben nem használja a fényerő vagy Kelvin számításában.</dd>
+          <dt class="search-item">Relax jelenet</dt>
+          <dd class="search-item">A <code>SCENES</code> lista üres. Az irodai 1-es gomb dupla nyomása ezért nem HA scene-t indít, hanem egy melegebb, 75%-os számított tartalékfényt.</dd>
+          <dt class="search-item">Konyha</dt>
+          <dd class="search-item">A HCL-ben csak kompatibilitási helykitöltő. A konyha tényleges vezérlését más automatika – a projekt dokumentációja szerint SceneMaster – végzi.</dd>
+          <dt class="search-item">HCL kikapcsolása</dt>
+          <dd class="search-item">Nem csak az automatikus korrekciót állítja le: a HCL flow-n át érkező kapcsolóparancsok végrehajtását is megakadályozhatja.</dd>
+        </dl>
+      </section>
+
+      <section id="hiba">
+        <p class="section-kicker">10 · Gyors segítség</p>
+        <h2>Ha valami nem úgy működik</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Jelenség</th><th>Első ellenőrzés</th><th>Valószínű magyarázat</th></tr></thead>
+            <tbody>
+              <tr class="search-item"><td>A fizikai kapcsoló sem reagál</td><td>HCL főkapcsoló állapota</td><td>Kikapcsolt HCL mellett a flow nem dispatch-eli a kapcsolóparancsot.</td></tr>
+              <tr class="search-item"><td>A fény nem követi az automatikát</td><td>Volt-e fényerőgomb vagy jelenet?</td><td>A szoba kézi felülbírálásban lehet az override idő végéig.</td></tr>
+              <tr class="search-item"><td>A Takarítás chip nem világosít</td><td>Aktív profil neve</td><td>A chip helyett válaszd a Cleaning profilt.</td></tr>
+              <tr class="search-item"><td>A konyhai HCL csúszkák nem hatnak</td><td>ROOMS.kitchen célok</td><td>A v1.1.4 motorban nincs konyhai lámpa vagy PIR cél.</td></tr>
+              <tr class="search-item"><td>A WC nem kapcsol le</td><td>PIR állapot és kézi mód</td><td>Új mozgás újraindítja az időt; kézi módban az auto-off nem kapcsol le.</td></tr>
+              <tr class="search-item"><td>Túl gyakran változik a fény</td><td>Update interval, threshold, rate limit</td><td>Túl alacsony időköz vagy küszöb túl sok apró parancsot enged.</td></tr>
+              <tr class="search-item"><td>Túl korán / későn vált estére</td><td>Sun és lux ENTER/EXIT, confirm</td><td>A sötétség-detektor küszöbei vagy megerősítési ideje igényel hangolást.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="source-note">
+        <p><strong>Dokumentált források:</strong> <code>node-red/hcl-engine-v1.1.4.js</code> és a felhasználó által megadott, Sections elrendezésű HCL dashboard YAML. Ez a fájl használati dokumentáció; nem vezérli és nem módosítja a Home Assistant rendszerét.</p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const root = document.documentElement;
+    const themeButton = document.getElementById('theme-toggle');
+    const savedTheme = localStorage.getItem('hcl-manual-theme');
+    if (savedTheme) root.dataset.theme = savedTheme;
+    else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) root.dataset.theme = 'dark';
+
+    themeButton.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('hcl-manual-theme', root.dataset.theme);
+    });
+
+    const search = document.getElementById('search');
+    const status = document.getElementById('search-status');
+    const items = [...document.querySelectorAll('.search-item')];
+
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLocaleLowerCase('hu');
+      let visible = 0;
+      items.forEach(item => {
+        const match = !query || item.textContent.toLocaleLowerCase('hu').includes(query);
+        item.hidden = !match;
+        if (match) visible += 1;
+      });
+      status.textContent = query ? `${visible} találat` : '';
+    });
+  </script>
+</body>
+</html>

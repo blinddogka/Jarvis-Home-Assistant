@@ -1,0 +1,183 @@
+###############################################################################
+# HCL Engine – Phase Logic Helper Package (v1.1.x ready)
+# Cél: morning/day/evening/night fázislogika finomhangolás dashboardról
+# Naming: hcl_*
+###############################################################################
+
+input_boolean:
+  hcl_morning_enable:
+    name: HCL Morning phase enable
+    icon: mdi:weather-sunset-up
+    initial: true
+
+  hcl_evening_dark_detect_enable:
+    name: HCL Evening darkness detect enable
+    icon: mdi:weather-night
+    initial: true
+
+  hcl_evening_use_weather:
+    name: HCL Evening use weather gloom
+    icon: mdi:weather-cloudy
+    initial: true
+
+  hcl_evening_use_room_daylight_estimate:
+    name: HCL Evening use room daylight estimate
+    icon: mdi:home-lightbulb-outline
+    initial: true
+
+  hcl_debug_verbose:
+    name: HCL Debug verbose
+    icon: mdi:bug-outline
+    initial: false
+
+
+input_select:
+  hcl_morning_start_mode:
+    name: HCL Morning start mode
+    icon: mdi:timeline-clock
+    options:
+      - sunrise
+      - fixed
+      - earlier-of
+      - later-of
+    initial: earlier-of
+
+
+input_datetime:
+  hcl_morning_fixed_start:
+    name: HCL Morning fixed start
+    has_date: false
+    has_time: true
+    initial: "06:30:00"
+
+  hcl_morning_end:
+    name: HCL Morning end
+    has_date: false
+    has_time: true
+    initial: "10:00:00"
+
+
+input_number:
+  # ---------------------------------------------------------------------------
+  # MORNING RAMP
+  # ---------------------------------------------------------------------------
+  hcl_morning_ramp_start_factor:
+    name: HCL Morning ramp start factor
+    icon: mdi:brightness-percent
+    min: 0.05
+    max: 1.00
+    step: 0.01
+    mode: box
+    unit_of_measurement: "x"
+    initial: 0.25
+
+  hcl_morning_ramp_curve:
+    name: HCL Morning ramp curve strength
+    icon: mdi:chart-bell-curve
+    min: 0.50
+    max: 3.00
+    step: 0.05
+    mode: box
+    unit_of_measurement: "γ"
+    initial: 1.60
+
+  # ---------------------------------------------------------------------------
+  # DAY -> EVENING HYBRID DARKNESS DETECTION (sun elevation + outdoor lux EMA)
+  # Hysteresis: enter vs exit thresholds
+  # ---------------------------------------------------------------------------
+  hcl_evening_sun_elevation_enter:
+    name: HCL Evening sun elevation enter
+    icon: mdi:weather-sunset-down
+    min: -10.0
+    max: 20.0
+    step: 0.1
+    mode: box
+    unit_of_measurement: "°"
+    initial: 3.0
+
+  hcl_evening_sun_elevation_exit:
+    name: HCL Evening sun elevation exit
+    icon: mdi:weather-sunset-up
+    min: -10.0
+    max: 20.0
+    step: 0.1
+    mode: box
+    unit_of_measurement: "°"
+    initial: 6.0
+
+  hcl_evening_outlux_ema_enter:
+    name: HCL Evening outdoor lux EMA enter
+    icon: mdi:brightness-6
+    min: 0
+    max: 30000
+    step: 50
+    mode: box
+    unit_of_measurement: "lx"
+    initial: 2500
+
+  hcl_evening_outlux_ema_exit:
+    name: HCL Evening outdoor lux EMA exit
+    icon: mdi:white-balance-sunny
+    min: 0
+    max: 30000
+    step: 50
+    mode: box
+    unit_of_measurement: "lx"
+    initial: 4500
+
+  # ---------------------------------------------------------------------------
+  # STABILITY / CONFIRMATION / HOLD
+  # ---------------------------------------------------------------------------
+  hcl_evening_confirm_sec:
+    name: HCL Evening confirm seconds
+    icon: mdi:timer-check
+    min: 0
+    max: 1800
+    step: 5
+    mode: box
+    unit_of_measurement: "s"
+    initial: 180
+
+  hcl_evening_release_confirm_sec:
+    name: HCL Evening release confirm seconds
+    icon: mdi:timer-refresh
+    min: 0
+    max: 1800
+    step: 5
+    mode: box
+    unit_of_measurement: "s"
+    initial: 300
+
+  hcl_evening_min_hold_sec:
+    name: HCL Evening minimum hold
+    icon: mdi:timer-lock
+    min: 0
+    max: 7200
+    step: 10
+    mode: box
+    unit_of_measurement: "s"
+    initial: 900
+
+  # ---------------------------------------------------------------------------
+  # WEATHER / GLOOM TUNING
+  # ---------------------------------------------------------------------------
+  hcl_evening_weather_gloom_boost:
+    name: HCL Evening weather gloom boost
+    icon: mdi:weather-cloudy-clock
+    min: 0.0
+    max: 1.0
+    step: 0.05
+    mode: box
+    unit_of_measurement: "x"
+    initial: 0.35
+
+  # Opcionális: room daylight estimate beleszólásának súlya a darkness döntésbe
+  hcl_evening_room_daylight_weight:
+    name: HCL Evening room daylight weight
+    icon: mdi:home-lightning-bolt-outline
+    min: 0.0
+    max: 1.0
+    step: 0.05
+    mode: box
+    unit_of_measurement: "x"
+    initial: 0.25

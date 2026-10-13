@@ -2,7 +2,7 @@
 
 Privát Home Assistant projekt: magyar irodai hangvezérlés, rögzített világítási jelenetek és az Office Table Tuya SP112 konnektor fogyasztása. Integráció: `office_lighting`, verzió: **0.2.0**, ellenőrzött Core: **2026.10.1**.
 
-Az integráció forrásfájljai megegyeznek a helyi telepítés kódjával. A tesztcsomag önálló, mesterséges adatokat és szimulált Home Assistant I/O-t használ. Valódi mérési, beszélgetési és telepítési naplók, mentések és hitelesítő adatok nem szerepelnek a repóban. A fizikai ATOM mikrofon/hangszóró felhasználói átvételi próbája külön feladat.
+Az integráció forrásfájljai megegyeznek a helyi telepítés kódjával. A tesztcsomag önálló, mesterséges adatokat és szimulált Home Assistant I/O-t használ. Valódi mérési, beszélgetési és telepítési naplók, mentések és hitelesítő adatok nem szerepelnek a repóban. A fogyasztási bővítés fizikai ATOM mikrofon/hangszóró átvételi próbája a legutóbbi dokumentált állapotban külön, függő feladat; a világítási pilot korábbi hangpróbája átvett.
 
 ## Tesztek
 
@@ -41,6 +41,20 @@ Ez telepítéshez kötött integráció. A `policy.py` ATOM device/area és öt 
 6. Jóváhagyott API-próbák után a felhasználó az ATOM eszközön is teszteli a felismerést és a felolvasást. A meglévő OpenAI szolgáltatásnak küldött fogyasztási adatokhoz szükséges engedélyt külön ellenőrizni kell.
 
 Visszaállítás: külön jóváhagyással a mentett komponens és prompt visszaállítása, konfigurációellenőrzés/restart, majd aktív verzió ellenőrzése. Nincs automatikus fizikai világítás-visszaállítás.
+
+## Dokumentáció és kapcsolódó saját források
+
+A `docs/` a HomeAssistant munkamappa kiválasztott dokumentációját őrzi: irodai jelenetek, hangvezérlés, fogyasztáslekérdezés, Jarvis Phase 0–1 és HCL/SceneMaster. A dokumentumok dátumozott történeti állításai nem jelentenek friss élő ellenőrzést.
+
+- [Irodai jelenetek](docs/IRODA_JELENETEK_TERV.md), [hangvezérlés](docs/IRODA_HANGVEZERLES_TERV.md), [fogyasztáslekérdezés](docs/IRODA_FOGYASZTAS_HANGVEZERLES_TERV.md).
+- [Világítási pilot áttekintése](docs/iroda-voice-build/README.md), [fogyasztási bővítés áttekintése](docs/iroda-energy-build/README.md). A világítási hangpróba 2026-10-12-én átvett; a fogyasztási ATOM-hangpróba a legutóbbi dokumentált állapotban még függő.
+- [HCL flow](docs/hcl-lighting-engine-flow.md), [helperek](docs/hcl-phase-helpers.md), [használati útmutató](docs/hcl-hasznalati-utasitas.html), [vizualizáció](docs/hcl-vizualizacio.html). A HTML-fájlok helyben, böngészőben nyithatók meg.
+- [SceneMaster](docs/scenemaster-engine-flow.md), [konyhai helperek](docs/sm-kitchen-helpers.md). Teljes SceneMaster flow-export nincs ebben a csomagban.
+- [Jarvis Phase 0–1 terv](docs/JARVIS_PHASE_0_1_TERV.md), [forrásbesorolás](docs/JARVIS_FORRAS_BESOROLAS.csv), [leltározó eszköz](tools/jarvis-phase1/README.md). A telepítő és a Run-Inventory wrapper a dokumentált helyi JARVIS_AIOS-környezetre készült; nem általános repóbeli indító. A gyűjtő offline tesztjei: `cd tools/jarvis-phase1`, `npm install --ignore-scripts --no-package-lock`, `npm test`.
+
+A HCL motor legfrissebb, a tulajdonos által megerősített helyi forrása: [hcl-engine-v1.1.4.js](node-red/hcl-engine-v1.1.4.js). A `node-red/` mappában csak a legfrissebb HCL-verziót tartjuk; későbbi frissítéskor az új forrás kerül ide, a korábbi fájl a Git-előzményben marad meg. A fájl feltöltése nem Node-RED deploy, az élő motor egyezését most nem ellenőriztük.
+
+A nyers auditok, mérési és beszélgetési naplók, telepítési snapshotok, mentések, titokfájlok, függőségek és más kapcsolódó termékprojektek kimaradnak. Az eredeti helyi dokumentumok megmaradnak; az export a kihagyott helyi bizonyítékokra szöveges hivatkozást tartalmaz.
 
 ## Claude hozzáférése
 

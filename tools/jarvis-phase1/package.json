@@ -1,0 +1,7 @@
+{
+  "name": "jarvis-inventory",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test inventory.test.mjs"},
+  "dependencies": {"yaml": "2.8.1"}
+}

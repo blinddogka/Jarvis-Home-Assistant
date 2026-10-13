@@ -1,0 +1,1105 @@
+<title>HCL fényvezérlés – 156 nap naplóelemzés</title>
+
+<style>
+  :root {
+    color-scheme: light;
+    --plane: #f9f9f7;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --hair: rgba(11,11,11,0.10);
+    --s1: #2a78d6;
+    --s2: #eb6834;
+    --s3: #1baf7a;
+    --s4: #eda100;
+    --critical: #d03b3b;
+    --warning: #fab219;
+    --good: #0ca30c;
+    --chip-bg: rgba(11,11,11,0.045);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --plane: #0d0d0d;
+      --surface: #1a1a19;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --axis: #383835;
+      --hair: rgba(255,255,255,0.10);
+      --s1: #3987e5;
+      --s2: #d95926;
+      --s3: #199e70;
+      --s4: #c98500;
+      --chip-bg: rgba(255,255,255,0.06);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --plane: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --grid: #2c2c2a;
+    --axis: #383835;
+    --hair: rgba(255,255,255,0.10);
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --s4: #c98500;
+    --chip-bg: rgba(255,255,255,0.06);
+  }
+
+  body {
+    background: var(--plane);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0;
+    padding: 40px 20px 72px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+
+  .eyebrow {
+    font-size: 12px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0;
+  }
+  h1 { font-size: 30px; line-height: 1.2; margin: 6px 0 0; text-wrap: balance; font-weight: 650; letter-spacing: -0.01em; }
+  .lede { color: var(--ink-2); max-width: 66ch; margin: 10px 0 0; }
+  code, .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-size: 0.92em; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .tile {
+    background: var(--surface); border: 1px solid var(--hair); border-radius: 10px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .tile .lab { font-size: 13px; color: var(--ink-2); }
+  .tile .val { font-size: 33px; font-weight: 640; letter-spacing: -0.02em; line-height: 1.1; }
+  .tile .sub { font-size: 12.5px; color: var(--muted); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--hair); border-radius: 12px;
+    padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 900px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .card h2 { font-size: 19px; margin: 0; font-weight: 620; letter-spacing: -0.01em; text-wrap: balance; }
+  .card .why { color: var(--ink-2); font-size: 14px; margin: 0; max-width: 68ch; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; flex: none;
+    font-size: 12px; font-weight: 600; padding: 3px 9px 3px 7px;
+    border-radius: 999px; background: var(--chip-bg); color: var(--ink-2);
+    border: 1px solid var(--hair); white-space: nowrap;
+  }
+  .chip svg { display: block; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .key { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+  figure { margin: 0; }
+  .plot { width: 100%; overflow-x: auto; }
+  svg { display: block; max-width: 100%; height: auto; }
+  .tick { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .dlab { font-size: 11.5px; font-weight: 640; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .note { font-size: 11.5px; fill: var(--ink-2); }
+  .bar { transition: opacity .12s ease; }
+  .bar:hover, .bar:focus-visible { opacity: .78; }
+  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+
+  details { border-top: 1px solid var(--hair); padding-top: 10px; }
+  summary {
+    cursor: pointer; font-size: 13px; color: var(--ink-2); font-weight: 560;
+    padding: 2px 0; border-radius: 4px;
+  }
+  summary:focus-visible, a:focus-visible { outline: 2px solid var(--s1); outline-offset: 3px; }
+  .tw { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--hair); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; font-variant-numeric: normal; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+  #tip {
+    position: fixed; pointer-events: none; opacity: 0; transform: translate(-50%, -100%);
+    background: var(--ink); color: var(--plane); font-size: 12.5px; line-height: 1.45;
+    padding: 7px 10px; border-radius: 7px; white-space: nowrap; z-index: 50;
+    font-variant-numeric: tabular-nums;
+  }
+  #tip b { font-weight: 640; }
+
+  footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--hair); padding-top: 16px; }
+  footer a { color: var(--ink-2); }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">HCL Lighting Engine · Node-RED</p>
+    <h1>Mit csinált a fényvezérlés 156 nap alatt</h1>
+    <p class="lede">
+      A <code>hcl_logv1.1.2.csv</code> élő naplójának 13 833 eseménye, 2026-03-02-től 2026-08-13-ig.
+      A diagramok sorrendje a megállapítás súlyosságát követi: elöl az, ami ténylegesen rosszul működik.
+    </p>
+  </header>
+
+  <section class="tiles" aria-label="Kulcsszámok">
+    <div class="tile">
+      <span class="lab">A detektor nappalt ismer fel</span>
+      <span class="val" id="k1"></span>
+      <span class="sub">az idő 65,1%-ában „esti” állapotban ül</span>
+    </div>
+    <div class="tile">
+      <span class="lab">Esti fényprofil délelőtt</span>
+      <span class="val" id="k2"></span>
+      <span class="sub">a 156 lefedett napból</span>
+    </div>
+    <div class="tile">
+      <span class="lab">Hibás fázisváltás 10 óra körül</span>
+      <span class="val" id="k3"></span>
+      <span class="sub"><span class="mono">morning → evening</span>, 90 helyes mellett</span>
+    </div>
+    <div class="tile">
+      <span class="lab">WC-fényerő reggel</span>
+      <span class="val" id="k4"></span>
+      <span class="sub">nappal ugyanez 48,9%</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>A napi fázisok óránként</h2>
+        <p class="why">
+          Minden oszlop egy óra összes eseménye, a motor akkori fázisa szerint bontva.
+          Tíz órakor lejár a reggeli ablak, és a rendszer az esetek jelentős részében nem nappalra, hanem estére vált.
+        </p>
+      </div>
+      <span class="chip" id="chip1"></span>
+    </div>
+    <div class="legend" id="leg1"></div>
+    <figure><div class="plot" id="c1"></div></figure>
+    <details>
+      <summary>Adatok táblázatban</summary>
+      <div class="tw" id="t1"></div>
+    </details>
+  </section>
+
+  <div class="grid2">
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>A sötétség-detektor állapotai</h2>
+          <p class="why">A rendszer az idő kétharmadában esti állapotban áll, és alig ismeri fel egyértelműen a nappalt.</p>
+        </div>
+        <span class="chip" id="chip2"></span>
+      </div>
+      <figure><div class="plot" id="c2"></div></figure>
+      <details><summary>Adatok táblázatban</summary><div class="tw" id="t2"></div></details>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Miért ragad be: a sötétség-pontszám</h2>
+          <p class="why">A pontszám mediánja 0,693, jóval a 0,62-es belépési küszöb felett. A kilépéshez 0,42 alá kellene esnie.</p>
+        </div>
+        <span class="chip" id="chip3"></span>
+      </div>
+      <figure><div class="plot" id="c3"></div></figure>
+      <details><summary>Adatok táblázatban</summary><div class="tw" id="t3"></div></details>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>A szűk keresztmetszet: a déli kültéri fény</h2>
+          <p class="why">Az „erős nappal” visszaállításhoz 1080 lx kell. A 10–16 óra közötti medián 946 lx, épp a küszöb alatt.</p>
+        </div>
+        <span class="chip" id="chip4"></span>
+      </div>
+      <figure><div class="plot" id="c4"></div></figure>
+      <details><summary>Adatok táblázatban</summary><div class="tw" id="t4"></div></details>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Fényerő szobánként és fázisonként</h2>
+          <p class="why">A WC reggel 11,8%-on világít, miközben a reggeli órák adják a nap legnagyobb forgalmát.</p>
+        </div>
+        <span class="chip" id="chip5"></span>
+      </div>
+      <div class="legend" id="leg5"></div>
+      <figure><div class="plot" id="c5"></div></figure>
+      <details><summary>Adatok táblázatban</summary><div class="tw" id="t5"></div></details>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Mikor használják a lakást</h2>
+          <p class="why">A 7–9 órás sáv 4 548 eseménye 2,2-szerese az esti 19–21 órás sávnak.</p>
+        </div>
+        <span class="chip" id="chip6"></span>
+      </div>
+      <figure><div class="plot" id="c6"></div></figure>
+      <details><summary>Adatok táblázatban</summary><div class="tw" id="t6"></div></details>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Hogyan ér véget a dimmelés</h2>
+          <p class="why">A leállások 79%-át egy újabb gombnyomás okozza: a felhasználó nem várja ki a ciklus végét.</p>
+        </div>
+        <span class="chip" id="chip7"></span>
+      </div>
+      <figure><div class="plot" id="c7"></div></figure>
+      <details><summary>Adatok táblázatban</summary><div class="tw" id="t7"></div></details>
+    </section>
+
+  </div>
+
+  <footer>
+    Forrás: <code>http://192.168.1.212:8123/local/hcl_logv1.1.2.csv</code>, letöltve 2026-08-13-án, kiegészítve az élő
+    <code>GET /api/states</code> helper-értékekkel. A részletes szöveges elemzés a repóban:
+    <code>docs/hcl-log-elemzes.md</code>.
+  </footer>
+</div>
+
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script>
+const D = {
+ "meta": {
+  "rows": 13833,
+  "days": 156,
+  "start": "2026-03-02 21:01",
+  "end": "2026-08-13 20:57"
+ },
+ "phase_by_hour": {
+  "hours": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23
+  ],
+  "series": {
+   "morning": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    5,
+    728,
+    1719,
+    1706,
+    1123,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "day": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    576,
+    660,
+    459,
+    440,
+    510,
+    353,
+    584,
+    359,
+    276,
+    44,
+    14,
+    17,
+    1,
+    0
+   ],
+   "evening": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    364,
+    124,
+    53,
+    23,
+    56,
+    70,
+    156,
+    325,
+    334,
+    652,
+    799,
+    565,
+    279,
+    189
+   ],
+   "night": [
+    29,
+    24,
+    25,
+    25,
+    25,
+    102,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    38
+   ]
+  }
+ },
+ "darkness_state": [
+  {
+   "k": "evening_active",
+   "v": 8999,
+   "pct": 65.1
+  },
+  {
+   "k": "exit_candidate",
+   "v": 3922,
+   "pct": 28.4
+  },
+  {
+   "k": "day_active",
+   "v": 438,
+   "pct": 3.2
+  },
+  {
+   "k": "evening_hold",
+   "v": 251,
+   "pct": 1.8
+  },
+  {
+   "k": "enter_candidate",
+   "v": 223,
+   "pct": 1.6
+  }
+ ],
+ "darkness_hist": {
+  "bins": [
+   0.0,
+   0.05,
+   0.1,
+   0.15,
+   0.2,
+   0.25,
+   0.3,
+   0.35,
+   0.4,
+   0.45,
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9,
+   0.95
+  ],
+  "counts": [
+   478,
+   479,
+   324,
+   686,
+   539,
+   909,
+   267,
+   248,
+   279,
+   235,
+   345,
+   340,
+   973,
+   902,
+   381,
+   787,
+   1068,
+   1851,
+   65,
+   2677
+  ],
+  "enter": 0.62,
+  "exit": 0.42,
+  "median": 0.693
+ },
+ "bri_room_phase": {
+  "rooms": [
+   "toilet",
+   "corridor",
+   "storage",
+   "bedroom",
+   "office",
+   "living"
+  ],
+  "series": {
+   "morning": [
+    11.8,
+    70.6,
+    48.7,
+    34.8,
+    39.4,
+    50.8
+   ],
+   "day": [
+    48.9,
+    82.8,
+    74.1,
+    22.2,
+    56.3,
+    44.5
+   ],
+   "evening": [
+    47.3,
+    81.5,
+    73.6,
+    46.4,
+    56.0,
+    63.2
+   ],
+   "night": [
+    17.3,
+    81.4,
+    77.0,
+    49.7,
+    51.0,
+    null
+   ]
+  }
+ },
+ "events_by_hour": [
+  29,
+  24,
+  25,
+  25,
+  25,
+  107,
+  728,
+  1719,
+  1706,
+  1123,
+  940,
+  784,
+  512,
+  463,
+  566,
+  423,
+  740,
+  684,
+  610,
+  698,
+  813,
+  582,
+  280,
+  227
+ ],
+ "ramp_stop": [
+  {
+   "k": "restart",
+   "v": 480
+  },
+  {
+   "k": "limit_reached",
+   "v": 78
+  },
+  {
+   "k": "release",
+   "v": 50
+  }
+ ],
+ "rooms": [
+  {
+   "k": "toilet",
+   "v": 7503,
+   "pct": 54.2
+  },
+  {
+   "k": "corridor",
+   "v": 5455,
+   "pct": 39.4
+  },
+  {
+   "k": "storage",
+   "v": 349,
+   "pct": 2.5
+  },
+  {
+   "k": "bedroom",
+   "v": 245,
+   "pct": 1.8
+  },
+  {
+   "k": "office",
+   "v": 189,
+   "pct": 1.4
+  },
+  {
+   "k": "living",
+   "v": 92,
+   "pct": 0.7
+  }
+ ],
+ "kelvin_room_phase": {
+  "rooms": [
+   "toilet",
+   "corridor",
+   "storage",
+   "bedroom",
+   "office",
+   "living"
+  ],
+  "series": {
+   "morning": [
+    2700,
+    2825,
+    2799,
+    3336,
+    3344,
+    4029
+   ],
+   "day": [
+    4625,
+    4624,
+    4617,
+    4361,
+    4197,
+    4359
+   ],
+   "evening": [
+    3503,
+    3440,
+    3375,
+    2854,
+    3177,
+    3455
+   ],
+   "night": [
+    2202,
+    2045,
+    2000,
+    2200,
+    2000,
+    null
+   ]
+  }
+ },
+ "kpi": {
+  "day_active_pct": 3.2,
+  "evening_active_pct": 65.1,
+  "bad_days": 74,
+  "total_days": 156,
+  "morning_to_evening": 61,
+  "morning_to_day": 90,
+  "toilet_morning_bri": 11.8,
+  "toilet_day_bri": 48.9,
+  "outlux_median_day": 946,
+  "reset_threshold": 1080,
+  "reset_pct": 46.2
+ },
+ "outlux_hist": {
+  "edges": [
+   0,
+   200,
+   400,
+   600,
+   800,
+   1000,
+   1200,
+   1600,
+   2000,
+   3000,
+   5000,
+   20000
+  ],
+  "counts": [
+   263,
+   404,
+   554,
+   606,
+   456,
+   253,
+   296,
+   241,
+   557,
+   572,
+   225
+  ],
+  "threshold": 1080,
+  "median": 946
+ },
+ "profiles": [
+  {
+   "k": "Auto",
+   "v": 7567,
+   "pct": 54.7
+  },
+  {
+   "k": "Relax",
+   "v": 5873,
+   "pct": 42.5
+  },
+  {
+   "k": "Cleaning",
+   "v": 387,
+   "pct": 2.8
+  },
+  {
+   "k": "Night",
+   "v": 2,
+   "pct": 0.0
+  },
+  {
+   "k": "TV",
+   "v": 2,
+   "pct": 0.0
+  },
+  {
+   "k": "Focus",
+   "v": 2,
+   "pct": 0.0
+  }
+ ]
+};
+
+const PH = ['morning','day','evening','night'];
+const PHL = {morning:'reggel', day:'nappal', evening:'este', night:'éjszaka'};
+const SC = {morning:'var(--s1)', day:'var(--s2)', evening:'var(--s3)', night:'var(--s4)'};
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = n => n.toLocaleString('hu-HU');
+const dec = v => String(v).replace('.', ',');
+
+const tip = document.getElementById('tip');
+function bindTip(el, html) {
+  const show = e => {
+    tip.innerHTML = html;
+    const r = el.getBoundingClientRect();
+    tip.style.left = (r.left + r.width / 2) + 'px';
+    tip.style.top = (r.top - 8) + 'px';
+    tip.style.opacity = '1';
+  };
+  const hide = () => { tip.style.opacity = '0'; };
+  el.addEventListener('mouseenter', show);
+  el.addEventListener('mouseleave', hide);
+  el.addEventListener('focus', show);
+  el.addEventListener('blur', hide);
+}
+
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+// felül lekerekített, alul szögletes oszlop
+function barPath(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h));
+  return `M${x},${y + h} L${x},${y + r} Q${x},${y} ${x + r},${y} L${x + w - r},${y} Q${x + w},${y} ${x + w},${y + r} L${x + w},${y + h} Z`;
+}
+function svgRoot(w, h) {
+  const s = el('svg', {viewBox: `0 0 ${w} ${h}`, width: w, height: h, role: 'img'});
+  s.style.maxWidth = '100%';
+  return s;
+}
+function yGrid(svg, x0, x1, y, val, opts) {
+  svg.appendChild(el('line', {x1: x0, x2: x1, y1: y, y2: y, stroke: cssv('--grid'), 'stroke-width': 1}));
+  const t = el('text', {x: x0 - 8, y: y + 4, 'text-anchor': 'end', class: 'tick'});
+  t.textContent = val;
+  svg.appendChild(t);
+}
+function niceMax(v, steps) {
+  const raw = v / steps;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = Math.ceil(raw / mag) * mag;
+  return n * steps;
+}
+function legendInto(id, keys) {
+  const box = document.getElementById(id);
+  box.innerHTML = '';
+  keys.forEach(k => {
+    const s = document.createElement('span');
+    const d = document.createElement('i');
+    d.className = 'key';
+    d.style.background = SC[k];
+    s.appendChild(d);
+    s.appendChild(document.createTextNode(PHL[k]));
+    box.appendChild(s);
+  });
+}
+function tableInto(id, head, rows) {
+  const t = document.createElement('table');
+  const th = document.createElement('tr');
+  head.forEach(h => { const c = document.createElement('th'); c.textContent = h; th.appendChild(c); });
+  t.appendChild(th);
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    r.forEach(v => { const c = document.createElement('td'); c.textContent = v; tr.appendChild(c); });
+    t.appendChild(tr);
+  });
+  document.getElementById(id).appendChild(t);
+}
+function chipInto(id, level, text) {
+  const c = document.getElementById(id);
+  const col = level === 'critical' ? 'var(--critical)' : level === 'warning' ? 'var(--warning)' : 'var(--good)';
+  const glyph = level === 'good'
+    ? '<path d="M2 6.2l2.6 2.6L10 3.4" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M6 1.6l5 8.8H1z" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 5v2.2" stroke="' + col + '" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="8.7" r=".75" fill="' + col + '"/>';
+  c.innerHTML = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">' + glyph + '</svg>' + text;
+}
+
+/* ---------- 1. fázis óránként (stacked) ---------- */
+function chart1() {
+  const W = 1000, H = 330, L = 46, R = 16, T = 26, B = 44;
+  const pw = W - L - R, ph = H - T - B;
+  const hrs = D.phase_by_hour.hours, S = D.phase_by_hour.series;
+  const tot = hrs.map(h => PH.reduce((a, p) => a + S[p][h], 0));
+  const max = niceMax(Math.max(...tot), 4);
+  const svg = svgRoot(W, H);
+  svg.setAttribute('aria-label', 'A napi fázisok óránkénti megoszlása');
+  for (let i = 0; i <= 4; i++) {
+    const v = max / 4 * i;
+    yGrid(svg, L, W - R, T + ph - ph * (v / max), fmt(v));
+  }
+  const band = pw / 24, bw = Math.min(24, band - 6);
+  hrs.forEach(h => {
+    let acc = 0;
+    const x = L + band * h + (band - bw) / 2;
+    const parts = PH.filter(p => S[p][h] > 0);
+    parts.forEach((p, i) => {
+      const v = S[p][h];
+      let hh = ph * (v / max);
+      const y = T + ph - ph * ((acc + v) / max);
+      const isTop = i === parts.length - 1;
+      if (!isTop) hh = Math.max(0, hh - 2); // 2px surface gap
+      const path = el('path', {d: barPath(x, y, bw, Math.max(hh, 1.5), isTop ? 4 : 0), fill: SC[p], class: 'bar', tabindex: '0'});
+      path.setAttribute('role', 'img');
+      path.setAttribute('aria-label', `${h}:00 ${PHL[p]} ${v}`);
+      bindTip(path, `<b>${h}:00</b> · ${PHL[p]}<br>${fmt(v)} esemény`);
+      svg.appendChild(path);
+      acc += v;
+    });
+    if (h % 3 === 0) {
+      const t = el('text', {x: L + band * h + band / 2, y: H - B + 18, 'text-anchor': 'middle', class: 'tick'});
+      t.textContent = h;
+      svg.appendChild(t);
+    }
+  });
+  svg.appendChild(el('line', {x1: L, x2: W - R, y1: T + ph, y2: T + ph, stroke: cssv('--axis'), 'stroke-width': 1}));
+  const xl = el('text', {x: L, y: H - 6, class: 'note'});
+  xl.textContent = 'óra (helyi idő)';
+  svg.appendChild(xl);
+  // szelektív annotáció a 10 órás oszlopra
+  const ax = L + band * 10 + band / 2;
+  const ay = T + ph - ph * (940 / max);
+  svg.appendChild(el('line', {x1: ax, x2: ax + 92, y1: ay - 8, y2: ay - 26, stroke: cssv('--axis'), 'stroke-width': 1}));
+  const an1 = el('text', {x: ax + 97, y: ay - 26, class: 'dlab'});
+  an1.textContent = '364 esti esemény';
+  svg.appendChild(an1);
+  const an2 = el('text', {x: ax + 97, y: ay - 12, class: 'note'});
+  an2.textContent = 'itt jár le a reggeli ablak';
+  svg.appendChild(an2);
+  document.getElementById('c1').appendChild(svg);
+  legendInto('leg1', PH);
+  tableInto('t1', ['Óra', 'Reggel', 'Nappal', 'Este', 'Éjszaka', 'Összes'],
+    hrs.map(h => [h + ':00', fmt(S.morning[h]), fmt(S.day[h]), fmt(S.evening[h]), fmt(S.night[h]), fmt(tot[h])]));
+}
+
+/* ---------- vízszintes bar ---------- */
+function hbar(mount, tableId, data, opts) {
+  const rows = data.length, rowH = 34, W = 470, L = opts.labelW || 118, R = 62;
+  const H = rows * rowH + 16;
+  const svg = svgRoot(W, H);
+  svg.setAttribute('aria-label', opts.label);
+  const max = Math.max(...data.map(d => d.v));
+  const pw = W - L - R;
+  data.forEach((d, i) => {
+    const y = i * rowH + 8, bh = Math.min(24, rowH - 12);
+    const w = Math.max(2, pw * (d.v / max));
+    const col = opts.color ? opts.color(d, i) : 'var(--s1)';
+    const p = el('path', {d: barPath(y * 0 + L, y, w, bh, 0).replace('Z', 'Z'), fill: col, class: 'bar', tabindex: '0'});
+    // vízszintes: lekerekítés a jobb végén
+    p.setAttribute('d', `M${L},${y} L${L + w - 4},${y} Q${L + w},${y} ${L + w},${y + 4} L${L + w},${y + bh - 4} Q${L + w},${y + bh} ${L + w - 4},${y + bh} L${L},${y + bh} Z`);
+    p.setAttribute('role', 'img');
+    p.setAttribute('aria-label', `${d.k} ${d.v}`);
+    bindTip(p, `<b>${d.k}</b><br>${fmt(d.v)}${opts.unit || ''}${d.pct !== undefined ? ' · ' + dec(d.pct) + '%' : ''}`);
+    svg.appendChild(p);
+    const lb = el('text', {x: L - 10, y: y + bh / 2 + 4, 'text-anchor': 'end', class: 'tick'});
+    lb.textContent = d.k;
+    lb.style.fontFamily = 'ui-monospace, Menlo, Consolas, monospace';
+    svg.appendChild(lb);
+    const vl = el('text', {x: L + w + 8, y: y + bh / 2 + 4, class: 'dlab'});
+    vl.textContent = opts.fmtv ? opts.fmtv(d) : fmt(d.v);
+    svg.appendChild(vl);
+  });
+  document.getElementById(mount).appendChild(svg);
+  tableInto(tableId, opts.head, data.map(d => opts.row(d)));
+}
+
+/* ---------- oszlop-hisztogram ---------- */
+function hist(mount, tableId, cfg) {
+  const W = 470, H = 250, L = 44, R = 14, T = 22, B = 46;
+  const pw = W - L - R, ph = H - T - B, n = cfg.counts.length;
+  const svg = svgRoot(W, H);
+  svg.setAttribute('aria-label', cfg.label);
+  const max = niceMax(Math.max(...cfg.counts), 4);
+  for (let i = 0; i <= 4; i++) {
+    const v = max / 4 * i;
+    yGrid(svg, L, W - R, T + ph - ph * (v / max), fmt(v));
+  }
+  const band = pw / n, bw = Math.min(24, band - 3);
+  cfg.counts.forEach((c, i) => {
+    const hh = ph * (c / max), x = L + band * i + (band - bw) / 2, y = T + ph - hh;
+    const p = el('path', {d: barPath(x, y, bw, Math.max(hh, 1.5), 4), fill: cfg.color(i), class: 'bar', tabindex: '0'});
+    p.setAttribute('role', 'img');
+    p.setAttribute('aria-label', `${cfg.binLabel(i)} ${c}`);
+    bindTip(p, `<b>${cfg.binLabel(i)}</b><br>${fmt(c)} esemény`);
+    svg.appendChild(p);
+    if (cfg.tickAt(i)) {
+      const t = el('text', {x: L + band * i + band / 2, y: H - B + 17, 'text-anchor': 'middle', class: 'tick'});
+      t.textContent = cfg.tick(i);
+      svg.appendChild(t);
+    }
+  });
+  svg.appendChild(el('line', {x1: L, x2: W - R, y1: T + ph, y2: T + ph, stroke: cssv('--axis'), 'stroke-width': 1}));
+  if (cfg.marks) cfg.marks.forEach(m => {
+    const x = L + pw * m.at;
+    svg.appendChild(el('line', {x1: x, x2: x, y1: T - 4, y2: T + ph, stroke: cssv('--ink'), 'stroke-width': 1.5, 'stroke-opacity': .55}));
+    const t = el('text', {x: x + (m.flip ? -6 : 6), y: T + 6, class: 'dlab', 'text-anchor': m.flip ? 'end' : 'start'});
+    t.textContent = m.text;
+    svg.appendChild(t);
+  });
+  const xl = el('text', {x: L, y: H - 6, class: 'note'});
+  xl.textContent = cfg.xlabel;
+  svg.appendChild(xl);
+  document.getElementById(mount).appendChild(svg);
+  tableInto(tableId, cfg.head, cfg.rows());
+}
+
+/* ---------- 5. csoportosított oszlop: szoba × fázis ---------- */
+function chart5() {
+  const W = 470, H = 265, L = 40, R = 12, T = 20, B = 52;
+  const pw = W - L - R, ph = H - T - B;
+  const rooms = D.bri_room_phase.rooms, S = D.bri_room_phase.series;
+  const svg = svgRoot(W, H);
+  svg.setAttribute('aria-label', 'Átlagos fényerő szobánként és fázisonként');
+  const max = 100;
+  for (let i = 0; i <= 4; i++) {
+    const v = max / 4 * i;
+    yGrid(svg, L, W - R, T + ph - ph * (v / max), v + '%');
+  }
+  const gband = pw / rooms.length, inner = gband - 8, bw = Math.min(12, inner / 4 - 2);
+  rooms.forEach((r, ri) => {
+    PH.forEach((p, pi) => {
+      const v = S[p][ri];
+      if (v === null) return;
+      const x = L + gband * ri + 4 + pi * (inner / 4) + ((inner / 4) - bw) / 2;
+      const hh = ph * (v / max), y = T + ph - hh;
+      const path = el('path', {d: barPath(x, y, bw, Math.max(hh, 1.5), 3), fill: SC[p], class: 'bar', tabindex: '0'});
+      path.setAttribute('role', 'img');
+      path.setAttribute('aria-label', `${r} ${PHL[p]} ${v}%`);
+      bindTip(path, `<b>${r}</b> · ${PHL[p]}<br>${dec(v)}% átlagos fényerő`);
+      svg.appendChild(path);
+    });
+    const t = el('text', {x: L + gband * ri + gband / 2, y: H - B + 16, 'text-anchor': 'middle', class: 'tick'});
+    t.textContent = r;
+    t.style.fontFamily = 'ui-monospace, Menlo, Consolas, monospace';
+    svg.appendChild(t);
+  });
+  // szelektív címke: a WC reggeli értéke
+  const wx = L + 4 + ((gband - 8) / 4) / 2;
+  const wy = T + ph - ph * (11.8 / 100);
+  const lab = el('text', {x: wx + 2, y: wy - 8, class: 'dlab', 'text-anchor': 'start'});
+  lab.textContent = '11,8%';
+  svg.appendChild(lab);
+  svg.appendChild(el('line', {x1: L, x2: W - R, y1: T + ph, y2: T + ph, stroke: cssv('--axis'), 'stroke-width': 1}));
+  const xl = el('text', {x: L, y: H - 6, class: 'note'});
+  xl.textContent = 'átlagos alkalmazott fényerő';
+  svg.appendChild(xl);
+  document.getElementById('c5').appendChild(svg);
+  legendInto('leg5', PH);
+  tableInto('t5', ['Szoba', 'Reggel', 'Nappal', 'Este', 'Éjszaka'],
+    rooms.map((r, i) => [r, ...PH.map(p => S[p][i] === null ? '–' : dec(S[p][i]) + '%')]));
+}
+
+/* ---------- 6. óránkénti forgalom ---------- */
+function chart6() {
+  const W = 470, H = 250, L = 44, R = 12, T = 20, B = 46;
+  const pw = W - L - R, ph = H - T - B;
+  const v = D.events_by_hour;
+  const svg = svgRoot(W, H);
+  svg.setAttribute('aria-label', 'Események óránként');
+  const max = niceMax(Math.max(...v), 4);
+  for (let i = 0; i <= 4; i++) {
+    const val = max / 4 * i;
+    yGrid(svg, L, W - R, T + ph - ph * (val / max), fmt(val));
+  }
+  const band = pw / 24, bw = Math.min(24, band - 3);
+  v.forEach((c, h) => {
+    const hh = ph * (c / max), x = L + band * h + (band - bw) / 2, y = T + ph - hh;
+    const peak = (h >= 7 && h <= 9);
+    const p = el('path', {d: barPath(x, y, bw, Math.max(hh, 1.5), 4), fill: peak ? 'var(--s1)' : cssv('--axis'), class: 'bar', tabindex: '0'});
+    p.setAttribute('role', 'img');
+    p.setAttribute('aria-label', `${h} óra ${c}`);
+    bindTip(p, `<b>${h}:00</b><br>${fmt(c)} esemény`);
+    svg.appendChild(p);
+    if (h % 3 === 0) {
+      const t = el('text', {x: L + band * h + band / 2, y: H - B + 17, 'text-anchor': 'middle', class: 'tick'});
+      t.textContent = h;
+      svg.appendChild(t);
+    }
+  });
+  svg.appendChild(el('line', {x1: L, x2: W - R, y1: T + ph, y2: T + ph, stroke: cssv('--axis'), 'stroke-width': 1}));
+  const an = el('text', {x: L + band * 7, y: T + 12, class: 'dlab'});
+  an.textContent = 'reggeli csúcs: 4 548';
+  svg.appendChild(an);
+  const xl = el('text', {x: L, y: H - 6, class: 'note'});
+  xl.textContent = 'óra (helyi idő) · kiemelve a 7–9 órás sáv';
+  svg.appendChild(xl);
+  document.getElementById('c6').appendChild(svg);
+  tableInto('t6', ['Óra', 'Események'], v.map((c, h) => [h + ':00', fmt(c)]));
+}
+
+/* ---------- indítás ---------- */
+document.getElementById('k1').textContent = dec(D.kpi.day_active_pct) + '%';
+document.getElementById('k2').textContent = D.kpi.bad_days + ' nap';
+document.getElementById('k3').textContent = D.kpi.morning_to_evening + '×';
+document.getElementById('k4').textContent = dec(D.kpi.toilet_morning_bri) + '%';
+
+chipInto('chip1', 'critical', 'Hibás viselkedés');
+chipInto('chip2', 'critical', 'Hibás viselkedés');
+chipInto('chip3', 'warning', 'Kalibráció');
+chipInto('chip4', 'warning', 'Kalibráció');
+chipInto('chip5', 'warning', 'Használhatóság');
+chipInto('chip6', 'good', 'Csak tájékoztat');
+chipInto('chip7', 'good', 'Csak tájékoztat');
+
+chart1();
+
+hbar('c2', 't2', D.darkness_state, {
+  label: 'A sötétség-detektor állapotainak megoszlása',
+  color: d => d.k === 'day_active' ? 'var(--s2)' : d.k.startsWith('evening') ? 'var(--s3)' : cssv('--axis'),
+  fmtv: d => dec(d.pct) + '%',
+  head: ['Állapot', 'Események', 'Arány'],
+  row: d => [d.k, fmt(d.v), dec(d.pct) + '%']
+});
+
+hist('c3', 't3', {
+  label: 'A sötétség-pontszám eloszlása',
+  counts: D.darkness_hist.counts,
+  color: i => (D.darkness_hist.bins[i] >= 0.62 ? 'var(--s3)' : D.darkness_hist.bins[i] < 0.42 ? 'var(--s2)' : cssv('--axis')),
+  binLabel: i => D.darkness_hist.bins[i].toFixed(2).replace('.', ',') + '–' + (D.darkness_hist.bins[i] + 0.05).toFixed(2).replace('.', ','),
+  tickAt: i => i % 4 === 0,
+  tick: i => D.darkness_hist.bins[i].toFixed(1).replace('.', ','),
+  xlabel: 'sötétség-pontszám (0 = világos, 1 = sötét)',
+  marks: [
+    {at: 0.42, text: 'kilépés 0,42', flip: true},
+    {at: 0.62, text: 'belépés 0,62'}
+  ],
+  head: ['Sáv', 'Események'],
+  rows: () => D.darkness_hist.counts.map((c, i) =>
+    [D.darkness_hist.bins[i].toFixed(2).replace('.', ',') + '–' + (D.darkness_hist.bins[i] + 0.05).toFixed(2).replace('.', ','), fmt(c)])
+});
+
+(function chart4() {
+  const e = D.outlux_hist.edges, c = D.outlux_hist.counts;
+  hist('c4', 't4', {
+    label: 'A déli kültéri megvilágítás eloszlása',
+    counts: c,
+    color: i => e[i] >= 1200 ? 'var(--s2)' : cssv('--axis'),
+    binLabel: i => fmt(e[i]) + '–' + fmt(e[i + 1]) + ' lx',
+    tickAt: i => i % 2 === 0,
+    tick: i => e[i] >= 1000 ? (e[i] / 1000) + 'k' : e[i],
+    xlabel: 'kültéri megvilágítás EMA (lx), 10–16 óra',
+    marks: [{at: 0.50, text: 'reset-küszöb 1080 lx'}],
+    head: ['Sáv', 'Események'],
+    rows: () => c.map((v, i) => [fmt(e[i]) + '–' + fmt(e[i + 1]) + ' lx', fmt(v)])
+  });
+})();
+
+chart5();
+chart6();
+
+hbar('c7', 't7', D.ramp_stop.map(d => ({
+  k: d.k, v: d.v, pct: Math.round(1000 * d.v / 608) / 10
+})), {
+  label: 'A dimmelés leállásának okai',
+  labelW: 108,
+  color: d => d.k === 'restart' ? 'var(--s2)' : cssv('--axis'),
+  fmtv: d => d.v + ' (' + dec(d.pct) + '%)',
+  head: ['Leállás oka', 'Darab', 'Arány'],
+  row: d => [d.k, fmt(d.v), dec(d.pct) + '%']
+});
+</script>

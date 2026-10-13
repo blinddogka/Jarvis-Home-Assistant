@@ -1,0 +1,59 @@
+###############################################################################
+# SceneMaster – Kitchen Helpers (packages file)
+# File javaslat: /config/packages/sm_kitchen_helpers.yaml
+###############################################################################
+
+input_text:
+  sm_kitchen_last_device:
+    name: "SM Kitchen · Last Device"
+    max: 255
+    initial: ""
+  sm_kitchen_last_raw_action:
+    name: "SM Kitchen · Last Raw Action"
+    max: 255
+    initial: ""
+  sm_kitchen_last_event:
+    name: "SM Kitchen · Last Event"
+    max: 255
+    initial: ""
+  sm_kitchen_last_profile:
+    name: "SM Kitchen · Last Profile"
+    max: 255
+    initial: ""
+  sm_kitchen_last_ha_action:
+    name: "SM Kitchen · Last HA Action"
+    max: 255
+    initial: ""
+  sm_kitchen_last_drop_reason:
+    name: "SM Kitchen · Last Drop Reason"
+    max: 255
+    initial: ""
+
+input_number:
+  sm_kitchen_drop_count:
+    name: "SM Kitchen · Drop Count"
+    min: 0
+    max: 999999
+    step: 1
+    mode: box
+    initial: 0
+
+input_boolean:
+  sm_kitchen_dim_active:
+    name: "SM Kitchen · Dim Active"
+    initial: false
+  sm_kitchen_dim_enabled:
+    name: "SM Kitchen · Dim Enabled"
+    initial: true
+  sm_kitchen_force_night:
+    name: "SM Kitchen · Force Night"
+    initial: false
+
+input_select:
+  sm_kitchen_mode:
+    name: "SM Kitchen · Mode"
+    options:
+      - Auto
+      - Manual
+      - Demo
+    initial: Auto

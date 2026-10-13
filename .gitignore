@@ -15,3 +15,25 @@ test-results.json
 *.log
 secrets.yaml
 ha.env
+
+# Local data and excluded documentation build artifacts
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.log*
+*.csv
+!docs/JARVIS_FORRAS_BESOROLAS.csv
+.cloud/
+.cache/
+.pnpm-store/
+testdeps/
+exports/private/
+docs/iroda-scenes-evidence/
+docs/iroda-voice-build/*
+!docs/iroda-voice-build/README.md
+docs/iroda-energy-build/*
+!docs/iroda-energy-build/README.md
+docs/hcl-log-elemzes.md
+upload-review/
+tools/tunnel-client/
