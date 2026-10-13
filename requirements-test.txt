@@ -1,0 +1,4 @@
+probatio==0.13.0
+attrs==26.1.0
+PyYAML==6.0.3
+tzdata==2026.2

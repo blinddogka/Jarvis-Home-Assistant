@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "sha256": {
+    "energy.py": "bb57b40cb2f591484827517d8f1f37ff56478007012305d79421aee0cb802a3f",
+    "energy_guard.py": "8c9d7b75850080ffefc1b034a3ea4ee18d7074a7b85002f8951c3fcd0c2490a5",
+    "energy_math.py": "7f7fe10e1f78f3c7a8516e7e14899b9b00ddd6260e30b9689a67886ec2d8266b",
+    "executor.py": "a841c244806ec6423b5640be1762b352adca1ac9739cde0ab25443070039cfa3",
+    "manifest.json": "b746ff46a5f33cf0457d9e6787ce04f8b042fef3d726bace2c57f3619c84c55a",
+    "periods.py": "84aefe0046c18b24098a193acdcb1358cecb534b9a345875991950ed93d1c8a6",
+    "policy.py": "2ecc45c91f415f581a73557bdc0466deb929e8140b68991a554a55b0be861ed9",
+    "__init__.py": "c389e43409bb65e0bf6b834650a88301f6d6b303c4caf5e5415198e7968c906e"
+  }
+}
