@@ -54,6 +54,8 @@ A `docs/` a HomeAssistant munkamappa kiválasztott dokumentációját őrzi: iro
 
 A HCL motor legfrissebb, a tulajdonos által megerősített helyi forrása: [hcl-engine-v1.1.4.js](node-red/hcl-engine-v1.1.4.js). A `node-red/` mappában csak a legfrissebb HCL-verziót tartjuk; későbbi frissítéskor az új forrás kerül ide, a korábbi fájl a Git-előzményben marad meg. A fájl feltöltése nem Node-RED deploy, az élő motor egyezését most nem ellenőriztük.
 
+Hue jelenetkönyvtár: [node-red/hue-scenes](node-red/hue-scenes/README.md). 149 jelenet Node-RED function node-ként és JSON-ként, ebből 85 a saját Hue Bridge-ről kiolvasva. A generáló szkriptek és a Bridge API-kulcsa csak helyben vannak.
+
 A nyers auditok, mérési és beszélgetési naplók, telepítési snapshotok, mentések, titokfájlok, függőségek és más kapcsolódó termékprojektek kimaradnak. Az eredeti helyi dokumentumok megmaradnak; az export a kihagyott helyi bizonyítékokra szöveges hivatkozást tartalmaz.
 
 ## Claude hozzáférése
